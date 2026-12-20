@@ -24,6 +24,126 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
 td.num{font-family:"IBM Plex Mono"}tr.fg td{background:#eaf7f6}
 footer{color:var(--mute);font-size:13px;margin-top:28px}
 </style></head><body>
+<!--HERO3D-->
+<style>
+#fg-hero{position:relative;height:100vh;min-height:640px;background:#0b1820;overflow:hidden;color:#e6f2f5;font-family:"IBM Plex Sans",sans-serif}
+#fg-hero canvas{position:absolute;inset:0;width:100%;height:100%}
+#fg-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,24,32,.92) 0,rgba(11,24,32,.6) 34%,rgba(11,24,32,0) 55%)}
+#fg-hero .fg-copy{position:absolute;z-index:2;left:5vw;top:50%;transform:translateY(-50%);max-width:470px}
+#fg-hero .fg-k{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.16em;color:#2fd3c8;text-transform:uppercase}
+#fg-hero h1{font:700 clamp(36px,4.8vw,66px)/1.02 "IBM Plex Sans",sans-serif;margin:14px 0 16px;letter-spacing:-.02em;color:#fff}
+#fg-hero h1 em{font-style:normal;color:#2fd3c8}
+#fg-hero p{color:#b5cbd3;margin:0 0 16px;font-size:16px;line-height:1.6}
+#fg-hero .fg-faults{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+#fg-hero .fg-faults button{text-align:left;font:500 13.5px "IBM Plex Sans",sans-serif;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:#e6f2f5;padding:9px 12px;border-radius:8px;cursor:pointer}
+#fg-hero .fg-faults button.on{border-color:#2fd3c8;background:rgba(47,211,200,.12)}
+#fg-hero .fg-race{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fg-hero .fg-race div{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px}
+#fg-hero .fg-race b{display:block;font:600 30px/1 "IBM Plex Mono",monospace}
+#fg-hero .fg-race span{font-size:12px;color:#8fa9b3}
+#fg-hero .fg-race .q b{color:#f2a516}#fg-hero .fg-race .g b{color:#2fd3c8}
+#fg-hero .fg-note{font-size:12px;color:#7f98a2;margin-top:10px}
+#fg-hero .fg-down{position:absolute;z-index:2;left:50%;bottom:20px;transform:translateX(-50%);font:12px "IBM Plex Mono",monospace;color:#8fa9b3;text-decoration:none}
+#fg-hero .fg-tag{position:absolute;z-index:2;transform:translate(-50%,-50%);font:600 11px "IBM Plex Mono",monospace;color:#e6f2f5;white-space:nowrap;pointer-events:none;text-shadow:0 0 6px #000}
+@media (max-width:860px){#fg-hero:after{background:linear-gradient(0deg,rgba(11,24,32,.95) 0,rgba(11,24,32,.85) 55%,rgba(11,24,32,0) 80%)}#fg-hero .fg-copy{top:auto;bottom:56px;transform:none;left:16px;right:16px}#fg-hero .fg-tag{display:none}#fg-hero h1{font-size:32px}}
+</style>
+<section id="fg-hero" aria-label="FillGuard overview">
+  <canvas id="fg-c" aria-hidden="true"></canvas>
+  <div class="fg-copy">
+    <div class="fg-k">Filling line · SPC · simulated shifts</div>
+    <h1>Something goes wrong on the line. <em>Who notices first?</em></h1>
+    <p>Six heads fill <span id="fg-tgt"></span> g bottles, <span id="fg-cpm"></span> cycles a minute. Pick a fault and watch the line. The race below compares the usual periodic QC check with FillGuard's per-head EWMA chart, as medians over <span id="fg-mc"></span> simulated shifts.</p>
+    <div class="fg-faults" id="fg-faults"></div>
+    <div class="fg-race"><div class="q"><b id="fg-q"></b><span>periodic QC check catches it<br><i id="fg-qo"></i></span></div><div class="g"><b id="fg-g"></b><span>FillGuard EWMA catches it<br><i id="fg-go"></i></span></div></div>
+    <div class="fg-note" id="fg-note"></div>
+  </div>
+  <a class="fg-down" href="#fg-rest">↓ the interactive control charts</a>
+</section>
+<div id="fg-rest"></div>
+<script>window.FG={"config": {"heads": 6, "cycles_per_min": 10.0, "shift_min": 480, "target_g": 347.0, "lsl_g": 343.5, "usl_g": 350.5, "sigma_g": 1.0, "head_bias_sd_g": 0.15, "cycles": 4800}, "false_alarms": {"Periodic QC check": 0.775, "FillGuard EWMA": 0.4875, "FillGuard CUSUM": 0.75}, "results": [{"fault": "Partial nozzle clog, head 3 (-2 g step)", "method": "Periodic QC check", "caught_in_shift": 0.99, "median_delay_min": 75.0, "p90_delay_min": 195.0, "median_oos": 56.5, "mean_oos": 61.64, "head_identified": null}, {"fault": "Partial nozzle clog, head 3 (-2 g step)", "method": "FillGuard EWMA", "caught_in_shift": 1.0, "median_delay_min": 1.0, "p90_delay_min": 1.5, "median_oos": 1.0, "mean_oos": 0.77, "head_identified": 1.0}, {"fault": "Partial nozzle clog, head 3 (-2 g step)", "method": "FillGuard CUSUM", "caught_in_shift": 1.0, "median_delay_min": 2.0, "p90_delay_min": 2.0, "median_oos": 1.0, "mean_oos": 1.23, "head_identified": 0.995}, {"fault": "Bulk cooling raises viscosity, all heads (-0.06 g/min drift)", "method": "Periodic QC check", "caught_in_shift": 1.0, "median_delay_min": 20.0, "p90_delay_min": 30.0, "median_oos": 5.0, "mean_oos": 7.225, "head_identified": null}, {"fault": "Bulk cooling raises viscosity, all heads (-0.06 g/min drift)", "method": "FillGuard EWMA", "caught_in_shift": 1.0, "median_delay_min": 9.0, "p90_delay_min": 11.049999999999997, "median_oos": 0.0, "mean_oos": 0.435, "head_identified": null}, {"fault": "Bulk cooling raises viscosity, all heads (-0.06 g/min drift)", "method": "FillGuard CUSUM", "caught_in_shift": 1.0, "median_delay_min": 10.5, "p90_delay_min": 12.0, "median_oos": 0.0, "mean_oos": 0.595, "head_identified": null}, {"fault": "Check-valve wear, head 5 (sigma x 2)", "method": "Periodic QC check", "caught_in_shift": 0.875, "median_delay_min": 115.0, "p90_delay_min": 360.0, "median_oos": 94.0, "mean_oos": 124.07, "head_identified": null}, {"fault": "Check-valve wear, head 5 (sigma x 2)", "method": "FillGuard EWMA", "caught_in_shift": 1.0, "median_delay_min": 2.0, "p90_delay_min": 3.5, "median_oos": 1.5, "mean_oos": 1.595, "head_identified": 1.0}, {"fault": "Check-valve wear, head 5 (sigma x 2)", "method": "FillGuard CUSUM", "caught_in_shift": 1.0, "median_delay_min": 2.0, "p90_delay_min": 3.5, "median_oos": 1.5, "mean_oos": 1.595, "head_identified": 1.0}]};</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const H=window.FG,$=s=>document.querySelector(s);
+const C=H.config;$('#fg-tgt').textContent=C.target_g;$('#fg-cpm').textContent=C.cycles_per_min;$('#fg-mc').textContent=200;
+const FAULTS=[...new Set(H.results.map(r=>r.fault))];
+const meta=f=>/head (\d)/.exec(f)?{head:+/head (\d)/.exec(f)[1],kind:/sigma/.test(f)?'spread':'step'}:{head:0,kind:'drift'};
+const get=(f,m)=>H.results.find(r=>r.fault===f&&r.method===m);
+let cur=0;
+function pick(i){cur=i;const f=FAULTS[i],q=get(f,'Periodic QC check'),g=get(f,'FillGuard EWMA');
+  document.querySelectorAll('#fg-faults button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('#fg-q').textContent=q.median_delay_min+' min';$('#fg-g').textContent=g.median_delay_min+' min';
+  $('#fg-qo').textContent=q.median_oos+' bad bottles shipped';$('#fg-go').textContent=g.median_oos+' bad bottles shipped';
+  $('#fg-note').textContent=g.head_identified?`FillGuard also names the faulty head (${Math.round(g.head_identified*100)}% of shifts). False alarms per shift: QC ${H.false_alarms['Periodic QC check']}, EWMA ${H.false_alarms['FillGuard EWMA']}.`:`A slow drift hits every head, so there is no single head to name. False alarms per shift: QC ${H.false_alarms['Periodic QC check']}, EWMA ${H.false_alarms['FillGuard EWMA']}.`;
+  S.fault=meta(f);S.t=0}
+$('#fg-faults').innerHTML=FAULTS.map((f,i)=>`<button>${f}</button>`).join('');
+$('#fg-faults').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick([...b.parentNode.children].indexOf(b))});
+const S={fault:meta(FAULTS[0]),t:0};pick(0);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let R;try{R=new THREE.WebGLRenderer({canvas:$('#fg-c'),antialias:true})}catch(e){}
+if(R){
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1820');scene.fog=new THREE.Fog('#0b1820',18,40);
+const cam=new THREE.PerspectiveCamera(38,1,.1,100);
+scene.add(new THREE.HemisphereLight('#bfe9ff','#16323f',1.6));const key=new THREE.DirectionalLight('#ffffff',1.8);key.position.set(5,10,7);scene.add(key);
+const steel=new THREE.MeshStandardMaterial({color:'#b9c7ce',metalness:.45,roughness:.38});
+const dark=new THREE.MeshStandardMaterial({color:'#1b2c36',metalness:.6,roughness:.5});
+const G=new THREE.Group();scene.add(G);
+// floor
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,30),new THREE.MeshStandardMaterial({color:'#0f222c',roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.2;G.add(floor);
+const grid=new THREE.GridHelper(60,60,'#16323f','#12293a');grid.position.y=-1.19;G.add(grid);
+// conveyor
+const belt=new THREE.Mesh(new THREE.BoxGeometry(22,.12,1.4),dark);belt.position.y=-.06;G.add(belt);
+for(const z of[-.78,.78]){const rail=new THREE.Mesh(new THREE.BoxGeometry(22,.12,.06),steel);rail.position.set(0,.12,z);G.add(rail)}
+for(let i=0;i<12;i++){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,1.1,.12),steel);leg.position.set(-10+i*1.8,-.65,.6*(i%2?1:-1));G.add(leg)}
+// filler carousel: 6 heads in a row
+const HX=i=>(i-2.5)*1.25;
+const manifold=new THREE.Mesh(new THREE.BoxGeometry(8.6,.5,.9),steel);manifold.position.set(0,3.2,0);G.add(manifold);
+const tank=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1.4,40),steel);tank.position.set(0,4.4,-1.4);G.add(tank);
+const heads=[];for(let i=0;i<6;i++){const n=new THREE.Mesh(new THREE.CylinderGeometry(.14,.08,1.4,16),steel);n.position.set(HX(i),2.25,0);G.add(n);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),new THREE.MeshStandardMaterial({color:'#2fd3c8',emissive:'#2fd3c8',emissiveIntensity:1.5}));lamp.position.set(HX(i),3.6,.5);G.add(lamp);
+  const pl=new THREE.PointLight('#2fd3c8',0,3);pl.position.copy(lamp.position);G.add(pl);
+  heads.push({n,lamp,pl})}
+// bottles
+const NB=48,bottleG=new THREE.CylinderGeometry(.22,.22,1,20);bottleG.translate(0,.5,0);
+const glassM=new THREE.MeshStandardMaterial({color:'#cfe8ef',transparent:true,opacity:.28,roughness:.05,metalness:.1,depthWrite:false});
+const liqG=new THREE.CylinderGeometry(.19,.19,1,18);liqG.translate(0,.5,0);
+const glass=new THREE.InstancedMesh(bottleG,glassM,NB),liq=new THREE.InstancedMesh(liqG,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.3,emissiveIntensity:.3}),NB);
+glass.instanceMatrix.setUsage(THREE.DynamicDrawUsage);liq.instanceMatrix.setUsage(THREE.DynamicDrawUsage);G.add(liq,glass);
+const B=[];for(let i=0;i<NB;i++)B.push({x:-11+i*(22/NB),head:i%6,fill:0,dev:0});
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),SC=new THREE.Vector3(),col=new THREE.Color();
+const ok=new THREE.Color('#7fe3d8'),bad=new THREE.Color('#ff5a5a'),warn=new THREE.Color('#f2a516');
+// tags
+const tags=[];const tag=(t,p)=>{const d=document.createElement('div');d.className='fg-tag';d.textContent=t;$('#fg-hero').appendChild(d);tags.push({d,p})};
+for(let i=0;i<6;i++)tag('H'+(i+1),new THREE.Vector3(HX(i),4,.5));
+tag('USL '+C.usl_g+' g · LSL '+C.lsl_g+' g',new THREE.Vector3(8,1.6,.9));
+function resize(){const el=$('#fg-hero');R.setSize(el.clientWidth,el.clientHeight,false);cam.aspect=el.clientWidth/el.clientHeight;cam.fov=el.clientWidth<860?56:38;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let mx=0;$('#fg-hero').addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5});
+let last=performance.now(),T=0,visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe($('#fg-hero'));
+const V=new THREE.Vector3();
+function frame(){const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!visible)return;T+=dt;S.t+=dt;
+  const speed=reduce?.4:1.1,F=S.fault;
+  B.forEach((b,i)=>{b.x+=dt*speed;if(b.x>11){b.x-=22;b.fill=0;b.dev=0;b.head=(b.head+6-1)%6}
+    // fill happens when passing under its head
+    const hx=HX(b.head);if(b.fill===0&&Math.abs(b.x-hx)<.15){b.fill=1;let d=(Math.random()-.5)*.25;
+      if(F.kind==='step'&&b.head===F.head-1)d-=1.1;if(F.kind==='spread'&&b.head===F.head-1)d*=5;if(F.kind==='drift')d-=Math.min(1,S.t*.05);b.dev=d}
+    const h=b.fill?(.62+b.dev*.12):.02;
+    P.set(b.x,.0,0);M.compose(P,Q,SC.set(1,.82,1));glass.setMatrixAt(i,M);M.compose(P,Q,SC.set(1,Math.max(.02,h*.82),1));liq.setMatrixAt(i,M);
+    col.copy(Math.abs(b.dev)>.7?bad:Math.abs(b.dev)>.4?warn:ok);liq.setColorAt(i,col)});
+  glass.instanceMatrix.needsUpdate=liq.instanceMatrix.needsUpdate=true;liq.instanceColor.needsUpdate=true;
+  heads.forEach((h,i)=>{const flag=(F.kind!=='drift'&&i===F.head-1)||(F.kind==='drift'&&S.t>3);const c=flag?'#ff5a5a':'#2fd3c8';h.lamp.material.color.set(c);h.lamp.material.emissive.set(c);h.pl.color.set(c);h.pl.intensity=flag?3+Math.sin(T*8)*2.5:0});
+  const mob=innerWidth<860;cam.position.set(mob?0:-1.5+mx*2,mob?7:5.8,mob?20:18);cam.lookAt(mob?0:-5,1.5,0);
+  tags.forEach(t=>{V.copy(t.p).project(cam);t.d.style.left=((V.x+1)/2*100)+'%';t.d.style.top=((1-V.y)/2*100)+'%'});
+  R.render(scene,cam)}
+R.setAnimationLoop(frame);setInterval(()=>{if(performance.now()-last>200)frame()},120);
+}
+</script>
+
+<!--/HERO3D-->
+
+
+
 <div class="bar"><span>LINE 2 · 6-HEAD FILLER</span><span>TARGET <b id="tg"></b></span><span>SPEC <b id="sp"></b></span><span>RATE <b>10 cycles/min</b></span><span>SHIFT <b>8 h</b></span></div>
 <div class="wrap">
 <div style="color:var(--teal);font:600 13px 'IBM Plex Mono'">FILLGUARD · STATISTICAL PROCESS CONTROL</div>

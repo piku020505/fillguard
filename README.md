@@ -1,5 +1,7 @@
 # FillGuard: early warning for fill-weight drift on a filling line
 
+**Live:** [piku020505.github.io/fillguard](https://piku020505.github.io/fillguard/) opens on a 3D filling line where you pick a fault and see how long the periodic QC check and FillGuard's EWMA chart take to catch it, followed by the interactive control charts. The hero is rebuilt with `python page/build_hero.py`.
+
 **Catch a drifting filling head in minutes, not hours, using data the checkweigher already collects.**
 
 Most filling lines check quality the old way: every few minutes someone weighs a handful of bottles and compares the average with a 3-sigma limit. That check is blind to a fault on *one* head of a six-head filler, because the other five heads dilute it. FillGuard monitors every head separately on 100% checkweigher data with EWMA/CUSUM control charts, and calibrates its thresholds so that it raises **no more false alarms than the periodic check**.
