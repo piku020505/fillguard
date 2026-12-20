@@ -37,7 +37,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import { realism } from './vendor/realism.js';
+import { lighting } from './vendor/lighting.js';
 const H=window.FG,$=s=>document.querySelector(s);
 const C=H.config;$('#fg-tgt').textContent=C.target_g;$('#fg-cpm').textContent=C.cycles_per_min;$('#fg-mc').textContent=200;
 const FAULTS=[...new Set(H.results.map(r=>r.fault))];
@@ -59,7 +59,7 @@ if(R){
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1820');scene.fog=new THREE.Fog('#0b1820',18,40);
 const cam=new THREE.PerspectiveCamera(38,1,.1,100);
-scene.add(new THREE.HemisphereLight('#bfe9ff','#16323f',1.6));const key=new THREE.DirectionalLight('#ffffff',1.8);key.position.set(5,10,7);scene.add(key);realism(R,scene,key,{shadowSize:14,env:.5,desat:.15});
+scene.add(new THREE.HemisphereLight('#bfe9ff','#16323f',1.6));const key=new THREE.DirectionalLight('#ffffff',1.8);key.position.set(5,10,7);scene.add(key);lighting(R,scene,key,{shadowSize:14,env:.5,desat:.15});
 const steel=new THREE.MeshStandardMaterial({color:'#b9c7ce',metalness:.45,roughness:.38});
 const dark=new THREE.MeshStandardMaterial({color:'#1b2c36',metalness:.6,roughness:.5});
 const G=new THREE.Group();scene.add(G);

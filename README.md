@@ -1,6 +1,6 @@
 # FillGuard: early warning for fill-weight drift on a filling line
 
-**Live:** [piku020505.github.io/fillguard](https://piku020505.github.io/fillguard/) opens on a 3D filling line where you pick a fault and see how long the periodic QC check and FillGuard's EWMA chart take to catch it, followed by the interactive control charts. The hero is rebuilt with `python page/build_hero.py`.
+**Live:** [piku020505.github.io/fillguard](https://piku020505.github.io/fillguard/) opens on a filling line where you pick a fault and see how long the periodic QC check and FillGuard's EWMA chart take to catch it, followed by the interactive control charts.
 
 **Catch a drifting filling head in minutes, not hours, using data the checkweigher already collects.**
 
