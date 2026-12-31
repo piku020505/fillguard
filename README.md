@@ -1,6 +1,8 @@
 # FillGuard: early warning for fill-weight drift on a filling line
 
-**Live:** [piku020505.github.io/fillguard](https://piku020505.github.io/fillguard/) opens on a filling line where you pick a fault and see how long the periodic QC check and FillGuard's EWMA chart take to catch it, followed by the interactive control charts.
+[![FULL, with two juice bottles as the LL, one filled less](images/cover-2027.jpg)](https://piku020505.github.io/fillguard/)
+
+**Live:** [piku020505.github.io/fillguard](https://piku020505.github.io/fillguard/) lets you break a simulated filling line and see how many bad bottles get out. The control charts are at [/previous.html](https://piku020505.github.io/fillguard/previous.html).
 
 **Catch a drifting filling head in minutes, not hours, using data the checkweigher already collects.**
 
